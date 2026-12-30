@@ -15,7 +15,7 @@ repositories {
 }
 
 dependencies {
-    testImplementation platform('org.junit:junit-bom:5.10.0')
+    testImplementation platform('org.junit:junit-bom:5.14.5')
     testImplementation 'org.junit.jupiter:junit-jupiter'
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
@@ -30,6 +30,48 @@ java {
 
     withJavadocJar()
     withSourcesJar()
+}
+
+def compileJava = tasks.named('compileJava', JavaCompile)
+
+compileJava.configure {
+    options.release = 8
+}
+
+tasks.named('compileTestJava', JavaCompile) {
+    options.release = 8
+}
+
+def compileJava9 = tasks.register('compileJava9', JavaCompile) {
+    dependsOn compileJava
+    source = fileTree('src/main/java9')
+    destinationDirectory = layout.buildDirectory.dir('classes/java/java9')
+    classpath = files()
+    options.release = 9
+    def mainClassesDir = compileJava.flatMap { it.destinationDirectory }
+    inputs.dir(mainClassesDir)
+    options.compilerArgumentProviders.add(new CommandLineArgumentProvider() {
+        @Override
+        Iterable<String> asArguments() {
+            return ['--patch-module', "org.sqids=${mainClassesDir.get().asFile.absolutePath}"]
+        }
+    })
+}
+
+tasks.named('jar', Jar) {
+    dependsOn compileJava9
+    into('META-INF/versions/9') {
+        from compileJava9.map { it.destinationDirectory }
+    }
+    manifest {
+        attributes('Multi-Release': 'true')
+    }
+}
+
+tasks.named('sourcesJar', Jar) {
+    into('META-INF/versions/9') {
+        from 'src/main/java9'
+    }
 }
 
 publishing {
