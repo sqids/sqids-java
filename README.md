@@ -1,6 +1,6 @@
 # [Sqids Java](https://sqids.org/java)
 [![javadoc](https://javadoc.io/badge2/org.sqids/sqids/javadoc.svg)](https://javadoc.io/doc/org.sqids/sqids)
-[![Maven Central](https://maven-badges.herokuapp.com/maven-central/org.sqids/sqids/badge.svg)](https://maven-badges.herokuapp.com/maven-central/org.sqids/sqids)
+[![Maven Central](https://img.shields.io/maven-central/v/org.sqids/sqids)](https://central.sonatype.com/artifact/org.sqids/sqids)
 
 
 [Sqids](https://sqids.org/java) (*pronounced "squids"*) is a small library that lets you **generate unique IDs from
