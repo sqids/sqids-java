@@ -14,14 +14,17 @@ repositories {
     mavenCentral()
 }
 
+sourceSets {
+    moduleTest
+}
+
+def sqidsJar = files(tasks.named('jar'))
+
 dependencies {
     testImplementation platform('org.junit:junit-bom:5.14.5')
     testImplementation 'org.junit.jupiter:junit-jupiter'
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
-}
-
-test {
-    useJUnitPlatform()
+    moduleTestImplementation sqidsJar
 }
 
 java {
@@ -73,6 +76,37 @@ tasks.named('sourcesJar', Jar) {
         from 'src/main/java9'
     }
 }
+
+def testJavaVersion = providers.gradleProperty('testJavaVersion')
+        .map { JavaLanguageVersion.of(it) }
+        .orElse(JavaLanguageVersion.current())
+def testLauncher = javaToolchains.launcherFor {
+    languageVersion = testJavaVersion
+}
+
+test {
+    useJUnitPlatform()
+    javaLauncher = testLauncher
+    // Load Sqids from the packaged JAR instead of the main class directory.
+    classpath = sourceSets.test.output + sqidsJar + configurations.testRuntimeClasspath
+}
+
+tasks.named('compileModuleTestJava', JavaCompile) {
+    options.release = 9
+}
+
+def moduleTest = tasks.register('moduleTest', JavaExec) {
+    group = 'verification'
+    description = 'Run a named module that consumes the packaged Sqids JAR.'
+    classpath = sourceSets.moduleTest.runtimeClasspath
+    mainModule = 'sqids.consumer'
+    mainClass = 'consumer.Main'
+    if (testJavaVersion.get().asInt() >= 9) {
+        javaLauncher = testLauncher
+    }
+}
+
+check.dependsOn moduleTest
 
 publishing {
     publications {

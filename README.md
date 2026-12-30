@@ -34,6 +34,28 @@ Not good for:
 ## System Requirements
 Java 8 or higher is required.
 
+### Java modules
+
+The development version provides an explicit Java 9+ module in the same JAR
+that runs on Java 8. Put the JAR on the module path and add this directive
+to your application's `module-info.java`.
+
+```java
+requires org.sqids;
+```
+
+The published 0.1.0 release does not yet include this descriptor.
+
+### Building from source
+
+Use JDK 25 and run `./gradlew clean build` (`gradlew.bat clean build` on
+Windows). This tests the packaged JAR on the classpath and runs a named
+module that depends on `org.sqids`.
+
+To test on an installed JDK 11, run `./gradlew build -PtestJavaVersion=11`.
+With `-PtestJavaVersion=8`, the classpath tests run on Java 8 and the module
+test uses the build JDK.
+
 
 ## 🚀 Getting started
 
